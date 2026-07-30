@@ -1,0 +1,35 @@
+{
+  "name": "skolem-normal-form-node-api",
+  "version": "1.0.0",
+  "description": "node.js",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:grammar": "nearleyc src/parser/grammar.ne -o src/parser/grammar.js",
+    "dev": "npm run build:grammar && tsx src/index.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gen1729/skolem-normal-form-node-api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Gen1729/skolem-normal-form-node-api/issues"
+  },
+  "homepage": "https://github.com/Gen1729/skolem-normal-form-node-api#readme",
+  "dependencies": {
+    "moo": "^0.5.3",
+    "nearley": "^2.20.1"
+  },
+  "devDependencies": {
+    "@types/moo": "^0.5.10",
+    "@types/nearley": "^2.11.5",
+    "@types/node": "^26.1.2",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
+  }
+}
