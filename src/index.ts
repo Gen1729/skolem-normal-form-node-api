@@ -8,6 +8,6 @@ function parse(input: string) {
   return parser.results[0];
 }
 
-const testInput = "F1(x1)";
+const testInput = "Ax1. Ex2. (F1(x1, x2) -> !F2(a1))";
 console.log("Input:", testInput);
 console.log("AST:", JSON.stringify(parse(testInput), null, 2));
