@@ -3,6 +3,7 @@ import nearley from 'nearley';
 import grammar from './parser/grammar';
 import { eliminateImplies } from './transformer/eliminateImplies';
 import { toNNF } from './transformer/toNNF';
+import { renameVariables } from './transformer/renameVariables';
 import type { Formula } from './transformer/ast';
 
 function parse(input: string) {
@@ -11,7 +12,7 @@ function parse(input: string) {
   return parser.results[0];
 }
 
-const testInput = "!(Ax1. (F1(x1) & !F2(x1)))";
+const testInput = "Ax1. (F1(x1) & Ex1. F2(x1))";
 const parsedAst = parse(testInput) as Formula;
 
 console.log("Input:", testInput);
@@ -22,4 +23,7 @@ console.log("Transformed AST1:", JSON.stringify(transformedAst1, null, 2));
 
 const transformedAst2 = toNNF(transformedAst1);
 console.log("Transformed AST2:", JSON.stringify(transformedAst2, null, 2));
+
+const transformedAst3 = renameVariables(transformedAst2);
+console.log("Transformed AST3:", JSON.stringify(transformedAst3, null, 2));
 
