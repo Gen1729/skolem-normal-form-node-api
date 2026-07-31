@@ -2,6 +2,7 @@ import nearley from 'nearley';
 // @ts-ignore (ビルド前はgrammar.jsが存在しないため)
 import grammar from './parser/grammar';
 import { eliminateImplies } from './transformer/eliminateImplies';
+import { toNNF } from './transformer/toNNF';
 import type { Formula } from './transformer/ast';
 
 function parse(input: string) {
@@ -10,12 +11,15 @@ function parse(input: string) {
   return parser.results[0];
 }
 
-const testInput = "F1(x1) :: F2(x1)";
+const testInput = "!(Ax1. (F1(x1) & !F2(x1)))";
 const parsedAst = parse(testInput) as Formula;
 
 console.log("Input:", testInput);
 console.log("AST:", JSON.stringify(parsedAst, null, 2));
 
-const transformedAst = eliminateImplies(parsedAst);
-console.log("Transformed AST:", JSON.stringify(transformedAst, null, 2));
+const transformedAst1 = eliminateImplies(parsedAst);
+console.log("Transformed AST1:", JSON.stringify(transformedAst1, null, 2));
+
+const transformedAst2 = toNNF(transformedAst1);
+console.log("Transformed AST2:", JSON.stringify(transformedAst2, null, 2));
 
