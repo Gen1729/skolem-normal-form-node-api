@@ -5,6 +5,7 @@ import { eliminateImplies } from './transformer/eliminateImplies';
 import { toNNF } from './transformer/toNNF';
 import { renameVariables } from './transformer/renameVariables';
 import { skolemize } from './transformer/skolemize';
+import { toPNF } from './transformer/toPNF';
 import type { Formula } from './transformer/ast';
 
 function parse(input: string) {
@@ -30,3 +31,6 @@ console.log("Transformed AST3:", JSON.stringify(transformedAst3, null, 2));
 
 const transformedAst4 = skolemize(transformedAst3);
 console.log("Transformed AST4:", JSON.stringify(transformedAst4, null, 2));
+
+const transformedAst5 = toPNF(transformedAst4);
+console.log("Transformed AST5:", JSON.stringify(transformedAst5, null, 2));
