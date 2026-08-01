@@ -12,7 +12,7 @@ export const renameVariables = (formula: Formula, variableMap : Map<string, stri
       if(state.idx > 99)return formula;
       const newVariable : string = 'x' + state.idx.toString();
       state.idx++;
-      const copyedMap = new Map(variableMap)
+      const copyedMap = new Map(variableMap);
       copyedMap.set(formula.variable,newVariable);
       const newBodyFormula : Formula = renameVariables(formula.body,copyedMap,state);
       return {
