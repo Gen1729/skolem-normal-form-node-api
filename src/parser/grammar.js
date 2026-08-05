@@ -21,7 +21,7 @@ var grammar = {
         })
           },
     {"name": "ImpliesFormula", "symbols": ["OrFormula"], "postprocess": d => d[0]},
-    {"name": "ImpliesFormula", "symbols": ["ImpliesFormula", "_", (lexer.has("implies") ? {type: "implies"} : implies), "_", "OrFormula"], "postprocess": 
+    {"name": "ImpliesFormula", "symbols": ["OrFormula", "_", (lexer.has("implies") ? {type: "implies"} : implies), "_", "ImpliesFormula"], "postprocess": 
         d => ({
           type: "Implies",
           left: d[0],

@@ -25,7 +25,7 @@ ImpliesFormula
 ImpliesFormula -> 
 OrFormula
   {% d => d[0] %}
-| ImpliesFormula _ %implies _ OrFormula
+| OrFormula _ %implies _ ImpliesFormula
   {%
     d => ({
       type: "Implies",
