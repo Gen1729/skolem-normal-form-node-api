@@ -7,6 +7,7 @@ import { renameVariables } from './transformer/renameVariables';
 import { skolemize } from './transformer/skolemize';
 import { toPNF } from './transformer/toPNF';
 import { toCNF } from './transformer/toCNF';
+import { replaceVariables } from './transformer/replaceVariables';
 import type { Formula } from './transformer/ast';
 
 function parse(input: string) {
@@ -15,7 +16,7 @@ function parse(input: string) {
   return parser.results[0];
 }
 
-const testInput = "Ax1. (F1(a1) | (F2(a2) & !F3(a3)))";
+const testInput = "Ex1.Ax2.F1(x1,x2) | F2(x1) -> Ex1.Ax3.F3(x1,x3)";
 const parsedAst = parse(testInput) as Formula;
 
 console.log("Input:", testInput);
@@ -38,3 +39,6 @@ console.log("Transformed AST5:", JSON.stringify(transformedAst5, null, 2));
 
 const transformedAst6 = toCNF(transformedAst5);
 console.log("Transformed AST6:", JSON.stringify(transformedAst6, null, 2));
+
+const transformedAst7 = replaceVariables(transformedAst6);
+console.log("Transformed AST7:", JSON.stringify(transformedAst7, null, 2));
