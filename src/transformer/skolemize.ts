@@ -1,4 +1,5 @@
 import type { Term, Formula } from "./ast.ts";
+import { createConstantLimitError, createFunctionLimitError } from "./errors.js";
 
 export const skolemize = (formula: Formula) : Formula => {
   const unUsedConstantSet = new Set<string>();
@@ -128,12 +129,11 @@ export const removeExistentialInTerm = (term: Term, unUsedConstantSet : Set<stri
             name: replacedVariablesMap.get(term.name) || 'a1'
           }
         }
-        const newConstant = unUsedConstantSet.values().next().value;
-        if(newConstant)unUsedConstantSet.delete(newConstant);
-        replacedVariablesMap.set(term.name,newConstant || 'a1');
+        const newConstant = takeNextName(unUsedConstantSet, 'removeExistentialInTerm', 'constant');
+        replacedVariablesMap.set(term.name,newConstant);
         return {
           type: 'Constant',
-          name: newConstant || 'a1'
+          name: newConstant
         }
       }else{
         if(replacedVariablesMap.has(term.name)){
@@ -143,12 +143,11 @@ export const removeExistentialInTerm = (term: Term, unUsedConstantSet : Set<stri
             args: universalVariables?.map(x => {return {type: 'Variable', name: x}}) || []
           }
         }
-        const newFunction = unUsedFunctionSet.values().next().value;
-        if(newFunction)unUsedFunctionSet.delete(newFunction);
-        replacedVariablesMap.set(term.name,newFunction || 'f1');
+        const newFunction = takeNextName(unUsedFunctionSet, 'removeExistentialInTerm', 'function');
+        replacedVariablesMap.set(term.name,newFunction);
         return {
           type: 'Function',
-          name: newFunction || 'f1',
+          name: newFunction,
           args: universalVariables?.map(x => {return {type: 'Variable', name: x}}) || []
         }
       }
@@ -166,4 +165,18 @@ export const removeExistentialInTerm = (term: Term, unUsedConstantSet : Set<stri
       }
     }
   }
+}
+
+const takeNextName = (availableNames: Set<string>, stage: string, kind: 'constant' | 'function') : string => {
+  const iterator = availableNames.values().next();
+  if (iterator.done || !iterator.value) {
+    if (kind === 'constant') {
+      throw createConstantLimitError(stage);
+    }
+
+    throw createFunctionLimitError(stage);
+  }
+
+  availableNames.delete(iterator.value);
+  return iterator.value;
 }

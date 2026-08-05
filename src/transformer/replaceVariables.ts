@@ -1,4 +1,5 @@
 import type { Term, Formula } from "./ast.ts";
+import { createVariableLimitError } from "./errors.js";
 
 export const replaceVariables = (formula : Formula) : Formula => {
   const newMap : Map<string, string> = new Map();
@@ -75,7 +76,9 @@ export const replaceVariablesInTerm = (term: Term, variableMap : Map<string, str
   switch (term.type) {
     case 'Variable' : {
       if(!variableMap.has(term.name)){
-        if(state.idx > 99)return term;
+        if (state.idx > 99) {
+          throw createVariableLimitError('replaceVariables', state.idx);
+        }
         const newVariable : string = 'x' + state.idx.toString();
         state.idx++;
         variableMap.set(term.name,newVariable);

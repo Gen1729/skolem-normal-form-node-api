@@ -1,4 +1,5 @@
 import type { Term, Formula } from "./ast.ts";
+import { createVariableLimitError } from "./errors.js";
 
 export const renameVariables = (formula: Formula, variableMap : Map<string, string> = new Map(), state: { idx: number } = { idx: 1 }) : Formula => {
   switch (formula.type) {
@@ -9,7 +10,9 @@ export const renameVariables = (formula: Formula, variableMap : Map<string, stri
 
     case 'Universal' : 
     case 'Existential' : {
-      if(state.idx > 99)return formula;
+      if (state.idx > 99) {
+        throw createVariableLimitError('renameVariables', state.idx);
+      }
       const newVariable : string = 'x' + state.idx.toString();
       state.idx++;
       const copyedMap = new Map(variableMap);
