@@ -10,8 +10,9 @@ _ -> %ws:*
 
 Formula -> EquivFormula {% d => d[0] %}
 
+# 7. 同値 (::) - 最も結合度が弱い
 EquivFormula -> 
-ImpliesFormula
+ImpliesFormula 
   {% d => d[0] %}
 | EquivFormula _ %equivalent _ ImpliesFormula
   {%
@@ -22,8 +23,9 @@ ImpliesFormula
     })
   %}
 
+# 6. 含意 (->) - 右結合
 ImpliesFormula -> 
-OrFormula
+OrFormula 
   {% d => d[0] %}
 | OrFormula _ %implies _ ImpliesFormula
   {%
@@ -34,8 +36,9 @@ OrFormula
     })
   %}
 
+# 5. 論理和 (|) - 左結合
 OrFormula -> 
-AndFormula 
+AndFormula
   {% d => d[0] %}
 | OrFormula _ %or _ AndFormula
   {%
@@ -46,7 +49,9 @@ AndFormula
     })
   %}
 
-AndFormula -> QuantFormula
+# 4. 論理積 (&) - 左結合
+AndFormula -> 
+QuantFormula
   {% d => d[0] %}
 | AndFormula _ %and _ QuantFormula
   {%
@@ -57,7 +62,10 @@ AndFormula -> QuantFormula
     })
   %}
 
-QuantFormula -> NotFormula 
+# 3. 量化子 (A, E)
+# ※ body には QuantFormula 自身だけでなく、括弧で囲まれた任意の式 (PrimaryFormula) も受け入れられます
+QuantFormula -> 
+NotFormula
   {% d => d[0] %}
 | %forall _ %variable _ %dot _ QuantFormula
   {%
@@ -76,7 +84,9 @@ QuantFormula -> NotFormula
     })
   %}
 
-NotFormula -> PrimaryFormula
+# 2. 否定 (!)
+NotFormula -> 
+PrimaryFormula
   {% d => d[0] %}
 | %not _ NotFormula
   {%
@@ -86,65 +96,63 @@ NotFormula -> PrimaryFormula
     })
   %}
 
-PrimaryFormula -> Predicate
+# 1. 述語記号 / 括弧式 - 最も結合度が強い
+PrimaryFormula -> 
+Predicate
   {% d => d[0] %}
 | %lparen _ Formula _ %rparen
   {% d => d[2] %}
 
 Predicate ->
 %predicate _ %lparen _ TermList _ %rparen 
-{%
-  d => ({
-    type: 'Predicate',
-    name: d[0].value,
-    args: d[4]
-  })
-%}
+  {%
+    d => ({
+      type: 'Predicate',
+      name: d[0].value,
+      args: d[4]
+    })
+  %}
 | %predicate
-{%
-  d => ({
-    type: 'Predicate',
-    name: d[0].value,
-    args: []
-  })
-%}
+  {%
+    d => ({
+      type: 'Predicate',
+      name: d[0].value,
+      args: []
+    })
+  %}
 
 TermList -> 
 Term
-  {% 
-    d => [d[0]] 
-  %}
-| Term _ %comma _ TermList
+  {% d => [d[0]] %}
+| Term _ %comma _ TermList 
   {% 
     d => [d[0], ...d[4]] 
   %}
 
 Term ->
 %variable
-  {%
-    d => ({ 
+  {% 
+    d => ({
       type: 'Variable',
       name: d[0].value
     })
   %}
 | %constant
-  {%
-    d => ({ 
+  {% 
+    d => ({
       type: 'Constant',
       name: d[0].value
     })
   %}
-| Function
-  {%
-    d => d[0]
-  %}
+| Function 
+  {% d => d[0] %}
 
 Function ->
 %func _ %lparen _ TermList _ %rparen 
-{%
-  d => ({
-    type: 'Function',
-    name: d[0].value,
-    args: d[4]
-  })
-%}
+  {%
+    d => ({
+      type: 'Function',
+      name: d[0].value,
+      args: d[4]
+    })
+  %}

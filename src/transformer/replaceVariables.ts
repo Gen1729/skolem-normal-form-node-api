@@ -1,5 +1,5 @@
 import type { Term, Formula } from "./ast.ts";
-import { createVariableLimitError } from "./errors.js";
+import { createVariableLimitError } from "./errors";
 
 export const replaceVariables = (formula : Formula) : Formula => {
   const newMap : Map<string, string> = new Map();

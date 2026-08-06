@@ -1,0 +1,278 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel-border: #d1d5db;
+  --text: #111111;
+  --muted: #525252;
+  --accent: #111111;
+  --accent-strong: #111111;
+  --error: #b91c1c;
+  --shadow: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.shell {
+  width: min(980px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0 64px;
+}
+
+.hero {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.25;
+  max-width: 14ch;
+}
+
+.lead {
+  margin: 12px 0 0;
+  max-width: 72ch;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.card {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.sectionTitle {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+}
+
+.guideList,
+.plainList {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text);
+  line-height: 1.9;
+}
+
+.sampleArea {
+  margin-top: 18px;
+}
+
+.sampleTitle {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.sampleButtons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sampleButton {
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid var(--panel-border);
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.ordered li {
+  margin-bottom: 2px;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  font-weight: 700;
+  color: var(--text);
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 180px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: #ffffff;
+  color: var(--text);
+  padding: 16px;
+  font-size: 1rem;
+  line-height: 1.7;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #111111;
+  box-shadow: 0 0 0 1px #111111;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: 1px solid #111111;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #ffffff;
+  background: #111111;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ghost {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid var(--panel-border);
+}
+
+.resultCard {
+  min-height: 180px;
+}
+
+.resultBlock {
+  display: grid;
+  gap: 18px;
+}
+
+.sectionLabel {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.finalResult,
+.steps {
+  padding: 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--panel-border);
+}
+
+.steps ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.steps li {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.steps li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.stepStage {
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.resultHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.resultHeader h2 {
+  margin: 0;
+}
+
+.resultHeader span,
+.meta {
+  color: var(--muted);
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--muted);
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.errorBox {
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+}
+
+.errorTitle {
+  margin: 0 0 8px;
+  font-weight: 800;
+  color: var(--error);
+}
+
+@media (max-width: 720px) {
+  .shell {
+    width: min(100% - 24px, 980px);
+    padding: 24px 0 40px;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    max-width: none;
+  }
+}

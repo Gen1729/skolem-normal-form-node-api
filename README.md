@@ -1,155 +1,109 @@
-# スコーレム標準形変形API
+# スコーレム標準形変換Webアプリ
 
-## 使用技術
+述語論理式を入力すると、スコーレム標準形に変換して表示する Next.js アプリです。変換後の最終結果に加えて、途中変換も確認できます。
 
-node.js
-
-### 使用したnpmパッケージ
-
-moo
-
-nearley
-
-## 返却形式
-
-このAPIは、入力式を受け取ってスコーレム標準形へ変換した結果を JSON で返します。成功時と失敗時で同じルート構造を使い、呼び出し側が `ok` だけで分岐できるようにしています。
-
-### 成功レスポンス
-
-```json
-{
-	"ok": true,
-	"input": "Ex1.Ax2.F1(x1,x2) | F2(x1) -> Ex1.Ax3.F3(x1,x3)",
-	"result": {
-		"skolemNormalForm": "Ax1.Ax2.Ax3.Ax4.( ( !F1(x1, f1(x1)) | F3(a1, x2) ) & ( !F2(x3) | F3(a1, x4) ) )"
-	}
-}
-```
-
-### エラーレスポンス
-
-```json
-{
-	"ok": false,
-	"input": "Ex100.Ax1.F1(x1)",
-	"error": {
-		"code": "PARSE_ERROR",
-		"stage": "parse",
-		"message": "構文解析に失敗しました: ...",
-		"details": {
-			"input": "Ex100.Ax1.F1(x1)"
-		}
-	}
-}
-```
-
-`ok` が `false` の場合は `error.code` を見て原因を判定します。内部的には以下のコードを返します。
-
-### エラーコード
-
-- `PARSE_ERROR`
-	- nearley による構文解析に失敗した場合。
-	- 文法に一致しない入力や、lexer が認識できないトークンが含まれると発生します。
-- `AMBIGUOUS_PARSE`
-	- nearley の解析結果が複数出て、一意に構文木を決められない場合。
-- `VARIABLE_LIMIT_EXCEEDED`
-	- 変数 `x1` から `x99` までを使い切った場合。
-	- `renameVariables` と `replaceVariables` の両方で発生します。
-- `CONSTANT_LIMIT_EXCEEDED`
-	- スコーレム化に必要な定数 `a1` から `a99` までを使い切った場合。
-- `FUNCTION_LIMIT_EXCEEDED`
-	- スコーレム化に必要な関数 `f1` から `f99` までを使い切った場合。
-- `INTERNAL_ERROR`
-	- 想定外の例外が発生した場合。
-
-`stage` はどの変換段階で失敗したかを示します。たとえば `parse`、`renameVariables`、`removeExistentialInTerm`、`replaceVariables` などが入ります。
-
-## 出力の使い方
-
-CLI 実行では JSON を標準出力に出します。API 利用側はこの JSON をそのままレスポンスとして返すか、`ok` を見て処理を分岐できます。
-
-### 実行例
+## 使い方
 
 ```bash
+npm install
 npm run dev
 ```
 
-## エンドポイント例
+ブラウザで `/` を開き、述語論理式を入力して「スコーレム化する」を押します。
 
-`transformFormulaToResponse` を使えば、Express と Fastify のどちらでも同じ JSON 仕様をそのまま返せます。入力は `formula` を含む JSON ボディを想定しています。
+## サンプル式
 
-### Express
+画面には次のサンプル式を用意しています。
 
-```ts
-import express from 'express';
-import { transformFormulaToResponse } from './src/index';
-
-const app = express();
-
-app.use(express.json());
-
-app.post('/api/skolemize', (req, res) => {
-	const formula = req.body?.formula;
-
-	if (typeof formula !== 'string' || formula.trim() === '') {
-		return res.status(400).json({
-			ok: false,
-			input: formula ?? '',
-			error: {
-				code: 'INVALID_REQUEST',
-				stage: 'request',
-				message: 'formula を文字列で指定してください。',
-			},
-		});
-	}
-
-	const response = transformFormulaToResponse(formula);
-	return res.status(response.ok ? 200 : 400).json(response);
-});
-
-app.listen(3000);
+```text
+Ex1.Ax2.F1(x1,x2) | F2(x1) -> Ex1.Ax3.F3(x1,x3)
 ```
 
-### Fastify
+ほかにも、次のような式を試せます。
 
-```ts
-import Fastify from 'fastify';
-import { transformFormulaToResponse } from './src/index';
-
-const fastify = Fastify();
-
-fastify.post('/api/skolemize', async (request, reply) => {
-	const body = request.body as { formula?: string } | undefined;
-	const formula = body?.formula;
-
-	if (typeof formula !== 'string' || formula.trim() === '') {
-		return reply.code(400).send({
-			ok: false,
-			input: formula ?? '',
-			error: {
-				code: 'INVALID_REQUEST',
-				stage: 'request',
-				message: 'formula を文字列で指定してください。',
-			},
-		});
-	}
-
-	const response = transformFormulaToResponse(formula);
-	return reply.code(response.ok ? 200 : 400).send(response);
-});
-
-fastify.listen({ port: 3000 });
+```text
+Ax1.(F1(x1) -> Ex2.F2(x1,x2))
+Ex1.(F1(x1) & Ax2.F2(x1,x2))
+!(Ex1.F1(x1)) | Ax2.F2(x2)
 ```
 
-### 補足
+## 使える記号
 
-- 成功時も失敗時も同じ JSON 形式なので、クライアントは `ok` のみで分岐できます。
-- 失敗時の `error.code` は `PARSE_ERROR`、`AMBIGUOUS_PARSE`、`VARIABLE_LIMIT_EXCEEDED`、`CONSTANT_LIMIT_EXCEEDED`、`FUNCTION_LIMIT_EXCEEDED`、`INTERNAL_ERROR` を想定しています。
-- 既存の `src/index.ts` は直接実行時のサンプル出力を残していますが、他ファイルから import した場合はサンプルは実行されません。
+このアプリでは、次の記号を使えます。
 
-### 返却仕様のポイント
+- `A` : 全称記号。すべての値に対して成り立つことを表します。
+- `E` : 存在記号。少なくとも 1 つの値で成り立つことを表します。
+- `!` : 否定。`P` が成り立たないことを表します。
+- `&` : 論理積。両方が成り立つことを表します。
+- `|` : 論理和。どちらか一方が成り立つことを表します。
+- `->` : 含意。左が成り立つなら右も成り立つことを表します。
+- `::` : 同値。左と右が同じ真偽値であることを表します。
+- `.` : 量化子の区切りです。`Ax1. ...` のように使います。
+- `,` : 引数の区切りです。`F1(x1, x2)` のように使います。
+- `(` `)` : 括弧です。式のまとまりを明示します。
 
-- 成功時は `result.skolemNormalForm` に変換後の式を入れます。
-- 失敗時は `error.code` と `error.stage` を必ず入れます。
-- `details` は必要な場合のみ含めます。
-- 既存の変換順序は `eliminateImplies -> toNNF -> renameVariables -> skolemize -> toPNF -> toCNF -> replaceVariables` のままです。
+### 名前の制約
+
+- 変数は `x1` から `x99`
+- 定数は `a1` から `a99`
+- スコーレム関数は `f1` から `f99`
+- 述語記号は `F1` から `F99`
+
+上限を超える名前は使えません。
+
+## 論理記号の優先順位
+
+文字列化と表示では、次の順で強く結びつくと考えてください。
+
+1. 述語・項
+2. 否定 `!`
+3. 全称・存在 `A`, `E`
+4. 論理積 `&`
+5. 論理和 `|`
+6. 含意 `->`
+7. 同値 `::`
+
+`->` や `::` を含む式は、必要に応じて括弧で明示すると安全です。
+
+## 画面で分かること
+
+- 入力した述語論理式
+- スコーレム標準形の最終結果
+- 途中変換の各段階
+
+表示される変換段階は次の通りです。
+
+1. 含意の除去
+2. 否定標準形へ変換
+3. 変数名の付け替え
+4. スコーレム化
+5. 前束形へ変換
+6. 連言標準形へ変換
+7. 変数の再整理
+
+## 実装の利用箇所
+
+- [src/app/page.tsx](src/app/page.tsx) : 入力画面と結果表示
+- [src/app/api/skolemize/route.ts](src/app/api/skolemize/route.ts) : 変換 API
+- [src/lib/skolem.ts](src/lib/skolem.ts) : 変換ロジックの共通化
+- [src/transformer](src/transformer) : 各変換処理
+
+## エラー表示
+
+入力や変換に失敗した場合は、次のようなエラーを表示します。
+
+- `PARSE_ERROR` : 構文解析に失敗
+- `AMBIGUOUS_PARSE` : 解析結果が複数あり一意に決められない
+- `VARIABLE_LIMIT_EXCEEDED` : 変数の上限超過
+- `CONSTANT_LIMIT_EXCEEDED` : 定数の上限超過
+- `FUNCTION_LIMIT_EXCEEDED` : スコーレム関数の上限超過
+- `INTERNAL_ERROR` : 想定外の例外
+
+## 開発
+
+```bash
+npm run build
+npm start
+```
+
+本番環境では `npm run build` の後に `npm start` を使えます。

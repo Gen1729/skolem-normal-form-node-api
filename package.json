@@ -5,8 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build:grammar": "nearleyc src/parser/grammar.ne -o src/parser/grammar.js",
-    "dev": "npm run build:grammar && tsx src/index.ts"
+    "build:grammar": "nearleyc src/parser/grammar.ne -o src/parser/grammar.cjs",
+    "dev": "npm run build:grammar && next dev",
+    "build": "npm run build:grammar && next build",
+    "start": "next start"
   },
   "repository": {
     "type": "git",
@@ -15,19 +17,24 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/Gen1729/skolem-normal-form-node-api/issues"
   },
   "homepage": "https://github.com/Gen1729/skolem-normal-form-node-api#readme",
   "dependencies": {
     "moo": "^0.5.3",
-    "nearley": "^2.20.1"
+    "nearley": "^2.20.1",
+    "next": "^16.3.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "@types/moo": "^0.5.10",
     "@types/nearley": "^2.11.5",
     "@types/node": "^26.1.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2"

@@ -1,5 +1,5 @@
 import type { Term, Formula } from "./ast.ts";
-import { createConstantLimitError, createFunctionLimitError } from "./errors.js";
+import { createConstantLimitError, createFunctionLimitError } from "./errors";
 
 export const skolemize = (formula: Formula) : Formula => {
   const unUsedConstantSet = new Set<string>();

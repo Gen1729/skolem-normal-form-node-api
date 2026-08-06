@@ -1,6 +1,7 @@
 import nearley from 'nearley';
 // @ts-ignore (ビルド前はgrammar.jsが存在しないため)
-import grammar from './parser/grammar';
+// @ts-ignore (ビルド前はgrammar.cjsが存在しないため)
+import grammar from './parser/grammar.cjs';
 import { eliminateImplies } from './transformer/eliminateImplies';
 import { toNNF } from './transformer/toNNF';
 import { renameVariables } from './transformer/renameVariables';
@@ -9,7 +10,7 @@ import { toPNF } from './transformer/toPNF';
 import { toCNF } from './transformer/toCNF';
 import { replaceVariables } from './transformer/replaceVariables';
 import { ASTtoString } from './transformer/ASTtoString';
-import { createAmbiguousParseError, createParseError, FormulaTransformError } from './transformer/errors.js';
+import { createAmbiguousParseError, createParseError, FormulaTransformError } from './transformer/errors';
 import type { Formula } from './transformer/ast';
 
 declare const process: { argv: string[]; exitCode?: number };
@@ -36,7 +37,7 @@ type ApiErrorResponse = {
 export type ApiResponse = ApiSuccessResponse | ApiErrorResponse;
 
 function parse(input: string) {
-  const parser = new nearley.Parser(nearley.Grammar.fromCompiled(grammar));
+  const parser = new nearley.Parser(nearley.Grammar.fromCompiled(grammar as any));
 
   try {
     parser.feed(input);

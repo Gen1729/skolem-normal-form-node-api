@@ -19,11 +19,11 @@ export const ASTtoString = (formula: Formula) : string => {
     case 'Equivalent' : {
       let leftString : string = ASTtoString(formula.left);
       if(priority(formula.left.type) > priority(formula.type) && priority(formula.left.type) != 1){
-        leftString = `( ${leftString} )`;
+        leftString = `(${leftString})`;
       }
       let rightString : string = ASTtoString(formula.right);
       if(priority(formula.right.type) > priority(formula.type) && priority(formula.right.type) != 1){
-        rightString = `( ${rightString} )`;
+        rightString = `(${rightString})`;
       }
       return `${leftString} :: ${rightString}`
     }
@@ -31,11 +31,11 @@ export const ASTtoString = (formula: Formula) : string => {
     case 'Implies' : {
       let leftString : string = ASTtoString(formula.left);
       if(priority(formula.left.type) >= priority(formula.type) && priority(formula.left.type) != 1){
-        leftString = `( ${leftString} )`;
+        leftString = `(${leftString})`;
       }
       let rightString : string = ASTtoString(formula.right);
       if(priority(formula.right.type) > priority(formula.type) && priority(formula.right.type) != 1){
-        rightString = `( ${rightString} )`;
+        rightString = `(${rightString})`;
       }
       return `${leftString} -> ${rightString}`
     }
@@ -43,7 +43,7 @@ export const ASTtoString = (formula: Formula) : string => {
     case 'Universal' : {
       let bodyString : string = ASTtoString(formula.body);
       if(priority(formula.body.type) > priority(formula.type) && priority(formula.body.type) != 1){
-        bodyString = `( ${bodyString} )`;
+        bodyString = `(${bodyString})`;
       }
       return `A${formula.variable}.${bodyString}`
     }
@@ -51,7 +51,7 @@ export const ASTtoString = (formula: Formula) : string => {
     case 'Existential' : {
       let bodyString : string = ASTtoString(formula.body);
       if(priority(formula.body.type) > priority(formula.type) && priority(formula.body.type) != 1){
-        bodyString = `( ${bodyString} )`;
+        bodyString = `(${bodyString})`;
       }
       return `E${formula.variable}.${bodyString}`
     }
@@ -59,7 +59,7 @@ export const ASTtoString = (formula: Formula) : string => {
     case 'Or' : {
       let leftString : string = ASTtoString(formula.left);
       if(priority(formula.left.type) > priority(formula.type) && priority(formula.left.type) != 1){
-        leftString = `( ${leftString} )`;
+        leftString = `(${leftString})`;
       }
       let rightString : string = ASTtoString(formula.right);
       if(priority(formula.right.type) > priority(formula.type) && priority(formula.right.type) != 1){
@@ -71,11 +71,11 @@ export const ASTtoString = (formula: Formula) : string => {
     case 'And' : {
       let leftString : string = ASTtoString(formula.left);
       if(priority(formula.left.type) > priority(formula.type) && priority(formula.left.type) != 1){
-        leftString = `( ${leftString} )`;
+        leftString = `(${leftString})`;
       }
       let rightString : string = ASTtoString(formula.right);
       if(priority(formula.right.type) > priority(formula.type) && priority(formula.right.type) != 1){
-        rightString = `( ${rightString} )`;
+        rightString = `(${rightString})`;
       }
       return `${leftString} & ${rightString}`
     }
@@ -83,7 +83,7 @@ export const ASTtoString = (formula: Formula) : string => {
     case 'Not' : {
       let bodyString : string = ASTtoString(formula.body);
       if(priority(formula.body.type) > priority(formula.type) && priority(formula.body.type) != 1){
-        bodyString = `( ${bodyString} )`;
+        bodyString = `(${bodyString})`;
       }
       return `!${bodyString}`
     }

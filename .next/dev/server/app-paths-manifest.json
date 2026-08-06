@@ -1,0 +1,4 @@
+{
+  "/api/skolemize/route": "app/api/skolemize/route.js",
+  "/page": "app/page.js"
+}

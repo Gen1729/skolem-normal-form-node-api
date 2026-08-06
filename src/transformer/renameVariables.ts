@@ -1,5 +1,5 @@
 import type { Term, Formula } from "./ast.ts";
-import { createVariableLimitError } from "./errors.js";
+import { createVariableLimitError } from "./errors";
 
 export const renameVariables = (formula: Formula, variableMap : Map<string, string> = new Map(), state: { idx: number } = { idx: 1 }) : Formula => {
   switch (formula.type) {
