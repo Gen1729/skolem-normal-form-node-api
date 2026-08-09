@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+// @ts-ignore
+const { InlineMath, BlockMath } = require('react-katex');
 
 const stepLabels: Record<string, string> = {
   input: '入力された述語論理式',
@@ -19,9 +21,11 @@ type ApiSuccessResponse = {
   input: string;
   result: {
     skolemNormalForm: string;
+    skolemNormalFormInLatex: string;
     steps: {
       stage: string;
       formula: string;
+      latex: string;
     }[];
   };
 };
@@ -217,6 +221,10 @@ export default function HomePage() {
             <div className="finalResult">
               <p className="sectionLabel">最終結果</p>
               <pre>{response.result.skolemNormalForm}</pre>
+              <div className="formulaDivider" aria-hidden="true" />
+              <div className="latexView">
+                <BlockMath math={response.result.skolemNormalFormInLatex} />
+              </div>
             </div>
             <div className="steps">
               <p className="sectionLabel">途中式</p>
@@ -225,6 +233,10 @@ export default function HomePage() {
                   <li key={step.stage}>
                     <div className="stepStage">{stepLabels[step.stage] ?? step.stage}</div>
                     <pre>{step.formula}</pre>
+                    <div className="formulaDivider" aria-hidden="true" />
+                    <div className="latexView">
+                      <BlockMath math={step.latex} />
+                    </div>
                   </li>
                 ))}
               </ol>

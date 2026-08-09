@@ -23,11 +23,13 @@
   },
   "homepage": "https://github.com/Gen1729/skolem-normal-form-node-api#readme",
   "dependencies": {
+    "katex": "^0.18.2",
     "moo": "^0.5.3",
     "nearley": "^2.20.1",
     "next": "^16.3.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-katex": "^3.1.0"
   },
   "devDependencies": {
     "@types/moo": "^0.5.10",

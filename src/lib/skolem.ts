@@ -10,12 +10,14 @@ import { toPNF } from '../transformer/toPNF';
 import { toCNF } from '../transformer/toCNF';
 import { replaceVariables } from '../transformer/replaceVariables';
 import { ASTtoString } from '../transformer/ASTtoString';
+import { ASTtoLatex } from '../transformer/ASTtoLatex';
 import { createAmbiguousParseError, createParseError, FormulaTransformError } from '../transformer/errors';
 import type { Formula } from '../transformer/ast';
 
 export type TransformationStep = {
   stage: string;
   formula: string;
+  latex: string;
 };
 
 type ApiSuccessResponse = {
@@ -23,6 +25,7 @@ type ApiSuccessResponse = {
   input: string;
   result: {
     skolemNormalForm: string;
+    skolemNormalFormInLatex: string;
     steps: TransformationStep[];
   };
 };
@@ -75,34 +78,35 @@ export const transformFormulaToResponse = (input: string): ApiResponse => {
     const parsedAst = parse(input) as Formula;
     const steps: TransformationStep[] = [];
 
-    steps.push({ stage: 'input', formula: ASTtoString(parsedAst) });
+    steps.push({ stage: 'input', formula: ASTtoString(parsedAst), latex: ASTtoLatex(parsedAst)});
 
     const transformedAst1 = eliminateImplies(parsedAst);
-    steps.push({ stage: 'eliminateImplies', formula: ASTtoString(transformedAst1) });
+    steps.push({ stage: 'eliminateImplies', formula: ASTtoString(transformedAst1), latex: ASTtoLatex(transformedAst1)});
 
     const transformedAst2 = toNNF(transformedAst1);
-    steps.push({ stage: 'toNNF', formula: ASTtoString(transformedAst2) });
+    steps.push({ stage: 'toNNF', formula: ASTtoString(transformedAst2), latex: ASTtoLatex(transformedAst2) });
 
     const transformedAst3 = renameVariables(transformedAst2);
-    steps.push({ stage: 'renameVariables', formula: ASTtoString(transformedAst3) });
+    steps.push({ stage: 'renameVariables', formula: ASTtoString(transformedAst3), latex: ASTtoLatex(transformedAst3)});
 
     const transformedAst4 = skolemize(transformedAst3);
-    steps.push({ stage: 'skolemize', formula: ASTtoString(transformedAst4) });
+    steps.push({ stage: 'skolemize', formula: ASTtoString(transformedAst4), latex: ASTtoLatex(transformedAst4)});
 
     const transformedAst5 = toPNF(transformedAst4);
-    steps.push({ stage: 'toPNF', formula: ASTtoString(transformedAst5) });
+    steps.push({ stage: 'toPNF', formula: ASTtoString(transformedAst5), latex: ASTtoLatex(transformedAst5)});
 
     const transformedAst6 = toCNF(transformedAst5);
-    steps.push({ stage: 'toCNF', formula: ASTtoString(transformedAst6) });
+    steps.push({ stage: 'toCNF', formula: ASTtoString(transformedAst6), latex: ASTtoLatex(transformedAst6)});
 
     const transformedAst7 = replaceVariables(transformedAst6);
-    steps.push({ stage: 'replaceVariables', formula: ASTtoString(transformedAst7) });
+    steps.push({ stage: 'replaceVariables', formula: ASTtoString(transformedAst7), latex: ASTtoLatex(transformedAst7)});
 
     return {
       ok: true,
       input,
       result: {
         skolemNormalForm: ASTtoString(transformedAst7),
+        skolemNormalFormInLatex: ASTtoLatex(transformedAst7),
         steps,
       },
     };
