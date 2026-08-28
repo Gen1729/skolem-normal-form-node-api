@@ -8,7 +8,7 @@ const { InlineMath, BlockMath } = require('react-katex');
 const stepLabels: Record<string, string> = {
   input: '入力された述語論理式',
   eliminateImplies: '同値と含意の除去',
-  toNNF: '二重否定の除去とド・モルガンの法則による否定記号の原子論理式の前へ移動',
+  toNNF: 'ド・モルガンの法則による否定記号の原子論理式の前への移動',
   renameVariables: '変数の標準化',
   skolemize: 'スコーレム関数を用いた存在記号の除去',
   toPNF: '冠頭形への変形',
